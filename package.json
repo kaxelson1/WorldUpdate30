@@ -5,6 +5,7 @@
   "main": "scripts/fetch-news.js",
   "scripts": {
     "setup": "node scripts/setup.js",
+    "setup:github": "node scripts/setup-github.js",
     "dev": "node scripts/fetch-news.js --test",
     "fetch": "node scripts/fetch-news.js",
     "generate": "node scripts/generate-video.js",
