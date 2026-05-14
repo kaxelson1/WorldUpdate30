@@ -1,0 +1,64 @@
+name: Daily News Update
+
+on:
+  schedule:
+    # Run daily at 8:00 AM Eastern Time (13:00 UTC)
+    - cron: '0 13 * * *'
+  workflow_dispatch: # Allow manual triggering
+
+jobs:
+  update-news:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: npm ci
+
+    - name: Install FFmpeg
+      run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+    - name: Fetch latest news
+      run: npm run fetch
+      env:
+        NEWSAPI_KEY: ${{ secrets.NEWSAPI_KEY }}
+        NEWSDATA_KEY: ${{ secrets.NEWSDATA_KEY }}
+        GUARDIAN_KEY: ${{ secrets.GUARDIAN_KEY }}
+
+    - name: Generate video
+      run: npm run generate
+
+    - name: Upload to YouTube
+      run: npm run upload
+      env:
+        YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+        YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+        YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        VIDEO_WIDTH: ${{ secrets.VIDEO_WIDTH }}
+        VIDEO_HEIGHT: ${{ secrets.VIDEO_HEIGHT }}
+        VIDEO_FPS: ${{ secrets.VIDEO_FPS }}
+        VIDEO_DURATION: ${{ secrets.VIDEO_DURATION }}
+
+    - name: Commit generated content
+      run: |
+        git config --local user.email "action@github.com"
+        git config --local user.name "GitHub Action"
+        git add src/content/*.json videos/*.txt
+        git commit -m "Add daily news content [$(date +'%Y-%m-%d')]" || echo "No changes to commit"
+        git push
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Clean up old videos
+      run: |
+        # Keep only last 7 days of videos
+        find videos/ -name "*.mp4" -mtime +7 -delete 2>/dev/null || true
+        find src/content/ -name "*.json" -mtime +7 -delete 2>/dev/null || true

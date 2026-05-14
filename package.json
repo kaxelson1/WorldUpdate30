@@ -1,0 +1,31 @@
+{
+  "name": "worldupdate30",
+  "version": "1.0.0",
+  "description": "World News in 30 seconds - Daily YouTube Shorts automation",
+  "main": "scripts/fetch-news.js",
+  "scripts": {
+    "setup": "node scripts/setup.js",
+    "dev": "node scripts/fetch-news.js --test",
+    "fetch": "node scripts/fetch-news.js",
+    "generate": "node scripts/generate-video.js",
+    "upload": "node scripts/upload-youtube.js",
+    "schedule": "node scripts/daily-schedule.js",
+    "test": "npm run fetch && npm run generate"
+  },
+  "keywords": ["youtube", "shorts", "news", "automation", "ffmpeg"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "axios": "^1.6.0",
+    "dotenv": "^16.3.0",
+    "googleapis": "^126.0.0",
+    "moment": "^2.29.0",
+    "moment-timezone": "^0.5.43"
+  },
+  "devDependencies": {
+    "eslint": "^8.50.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
