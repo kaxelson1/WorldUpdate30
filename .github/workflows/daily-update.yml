@@ -23,6 +23,12 @@ jobs:
     - name: Install dependencies
       run: npm ci
 
+    - name: Setup YouTube Service Account
+      run: |
+        $json = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String("${{ secrets.YOUTUBE_SERVICE_ACCOUNT_JSON }}"))
+        $json | Out-File -Path youtube-service-account.json -Encoding UTF8
+      shell: pwsh
+
     - name: Install FFmpeg
       run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
@@ -39,9 +45,7 @@ jobs:
     - name: Upload to YouTube
       run: npm run upload
       env:
-        YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-        YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-        YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        YOUTUBE_SERVICE_ACCOUNT_KEY=youtube-service-account.json
         VIDEO_WIDTH: ${{ secrets.VIDEO_WIDTH }}
         VIDEO_HEIGHT: ${{ secrets.VIDEO_HEIGHT }}
         VIDEO_FPS: ${{ secrets.VIDEO_FPS }}

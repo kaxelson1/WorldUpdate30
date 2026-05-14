@@ -13,10 +13,42 @@ class YouTubeUploader {
   }
 
   async authenticate() {
-    if (!process.env.YOUTUBE_CLIENT_ID || !process.env.YOUTUBE_CLIENT_SECRET || !process.env.YOUTUBE_REFRESH_TOKEN) {
-      throw new Error('YouTube API credentials not configured. Please set YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, and YOUTUBE_REFRESH_TOKEN in .env');
+    // Try Service Account first (preferred for server-side automation)
+    if (process.env.YOUTUBE_SERVICE_ACCOUNT_KEY) {
+      return await this.authenticateWithServiceAccount();
     }
 
+    // Fall back to OAuth2 if service account not available
+    if (process.env.YOUTUBE_CLIENT_ID && process.env.YOUTUBE_CLIENT_SECRET && process.env.YOUTUBE_REFRESH_TOKEN) {
+      return await this.authenticateWithOAuth2();
+    }
+
+    throw new Error('YouTube API credentials not configured. Use either Service Account or OAuth2 credentials.');
+  }
+
+  async authenticateWithServiceAccount() {
+    try {
+      const path = require('path');
+      const keyPath = path.join(__dirname, '..', 'youtube-service-account.json');
+      
+      const auth = new google.auth.GoogleAuth({
+        keyFile: keyPath,
+        scopes: ['https://www.googleapis.com/auth/youtube.upload']
+      });
+
+      this.youtube = google.youtube({
+        version: 'v3',
+        auth: auth
+      });
+
+      this.authenticated = true;
+      console.log('YouTube API authenticated successfully (Service Account)');
+    } catch (error) {
+      throw new Error(`Service Account authentication failed: ${error.message}`);
+    }
+  }
+
+  async authenticateWithOAuth2() {
     const oauth2Client = new google.auth.OAuth2(
       process.env.YOUTUBE_CLIENT_ID,
       process.env.YOUTUBE_CLIENT_SECRET,
@@ -36,7 +68,7 @@ class YouTubeUploader {
     });
 
     this.authenticated = true;
-    console.log('YouTube API authenticated successfully');
+    console.log('YouTube API authenticated successfully (OAuth2)');
   }
 
   async findLatestVideo() {

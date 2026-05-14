@@ -14,6 +14,9 @@ videos/*.mp4
 videos/*.txt
 src/content/*.json
 
+# YouTube service account credentials (NEVER commit this!)
+youtube-service-account.json
+
 # Logs
 logs/
 *.log

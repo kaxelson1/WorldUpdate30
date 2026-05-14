@@ -47,13 +47,15 @@ cp .env.example .env
 - **NewsData.io**: Get free API key at [newsdata.io](https://newsdata.io)
 - **The Guardian**: Get free API key at [open-platform.theguardian.com](https://open-platform.theguardian.com)
 
-#### YouTube API:
+#### YouTube API (Service Account):
 1. Go to [Google Cloud Console](https://console.cloud.google.com)
 2. Create a new project or select existing one
-3. Enable YouTube Data API v3
-4. Create OAuth 2.0 credentials
-5. Set up OAuth consent screen
-6. Download client secrets and get refresh token
+3. Enable **YouTube Data API v3**
+4. Go to **Credentials** → **Create Credentials** → **Service Account**
+5. Fill in service account details and create
+6. Click **Create Key** → **JSON** and download the file
+7. Save the JSON file as `youtube-service-account.json` in the project root
+8. The service account will need "Editor" or "YouTube Content Manager" role
 
 ### 4. Test the System
 
